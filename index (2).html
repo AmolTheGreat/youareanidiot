@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vigorous Idiot Prank</title>
+    <style>
+        body { 
+            background: #111; color: white; text-align: center; 
+            font-family: 'Courier New', Courier, monospace; padding-top: 100px;
+            transition: background 0.1s; overflow: hidden;
+        }
+        .btn { 
+            padding: 25px 50px; font-size: 24px; cursor: pointer; 
+            border: none; border-radius: 15px; margin: 15px; font-weight: bold;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.5);
+        }
+        #start { background: #00ff00; color: black; }
+        #stop { background: #ff4400; color: white; }
+        
+        /* Shaking effect for the main page */
+        .shake { animation: shake 0.1s infinite; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            50% { transform: translate(-1px, -2px) rotate(-1deg); }
+            100% { transform: translate(1px, -1px) rotate(1deg); }
+        }
+    </style>
+</head>
+<body id="mainBody">
+
+    <h1>⚠ VIGOROUS IDIOT MODE ⚠</h1>
+    <p>Music will loop until STOP is pressed.</p>
+    
+    <button id="start" class="btn" onclick="startPrank()">ACTIVATE</button>
+    <button id="stop" class="btn" onclick="stopPrank()">STOP</button>
+
+    <audio id="mainAudio" loop>
+        <source src="https://image2url.com/r2/default/files/1774710793517-61b73696-fa83-4f8b-a5f9-fd88f9d56690.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let prankTimer = null;
+        let flashTimer = null;
+        const audio = document.getElementById('mainAudio');
+        const body = document.getElementById('mainBody');
+
+        function startPrank() {
+            if (prankTimer) return;
+
+            // 1. Play audio vigorously on the main page
+            audio.currentTime = 0;
+            audio.play();
+            
+            // 2. Add visual chaos to the main page
+            body.classList.add('shake');
+            flashTimer = setInterval(() => {
+                body.style.backgroundColor = (body.style.backgroundColor === 'rgb(17, 17, 17)' ? '#ff0000' : '#111111');
+            }, 100);
+
+            // 3. Start spawning the flying windows
+            prankTimer = setInterval(() => {
+                let win = window.open('', '', 'width=400,height=300');
+                if (!win) return;
+
+                win.document.write(`
+                    <body style="margin:0; display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; overflow:hidden; background:white;">
+                        <h1 style="font-size:100px; margin:0;">☺</h1>
+                        <h2 style="font-family:sans-serif;">YOU ARE AN IDIOT!</h2>
+                        <script>
+                            setInterval(() => {
+                                document.body.style.backgroundColor = (document.body.style.backgroundColor === 'white' ? 'black' : 'white');
+                                document.body.style.color = (document.body.style.color === 'white' ? 'black' : 'white');
+                            }, 80);
+                        <\/script>
+                    </body>
+                `);
+
+                // Bounce math
+                let x = Math.random() * (screen.width - 400); 
+                let y = Math.random() * (screen.height - 300);
+                let dx = 15; // Fast speed
+                let dy = 15;
+
+                let moveInterval = setInterval(() => {
+                    x += dx; y += dy;
+                    if (x + 400 > screen.width || x < 0) dx = -dx;
+                    if (y + 300 > screen.height || y < 0) dy = -dy;
+                    win.moveTo(x, y);
+                }, 10);
+
+                // Auto-close after 3 seconds
+                setTimeout(() => {
+                    clearInterval(moveInterval);
+                    win.close();
+                }, 3000);
+
+            }, 2000); 
+        }
+
+        function stopPrank() {
+            // Kill the spawns
+            clearInterval(prankTimer);
+            clearInterval(flashTimer);
+            prankTimer = null;
+            
+            // Kill the music
+            audio.pause();
+            audio.currentTime = 0;
+            
+            // Reset main page
+            body.classList.remove('shake');
+            body.style.backgroundColor = '#111';
+            
+            alert("Vigorous mode deactivated.");
+        }
+    </script>
+
+</body>
+</html>
